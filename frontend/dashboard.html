@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | EventSync</title>
+    <link rel="stylesheet" href="css/index.css">
+    <!-- Load Socket.io Client -->
+    <script src="http://localhost:5000/socket.io/socket.io.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                EventSync
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" onclick="window.location.href='dashboard.html'">
+                    <span style="font-size: 1.2rem;">📊</span> Dashboard
+                </li>
+                <li class="nav-item admin-only" style="display:none" onclick="window.location.href='admin_events.html'">
+                    <span style="font-size: 1.2rem;">🛠️</span> Manage Events
+                </li>
+                <li class="nav-item" onclick="window.location.href='user_events.html'">
+                    <span style="font-size: 1.2rem;">📅</span> Browse Events
+                </li>
+                <li class="nav-item" onclick="window.location.href='create_event.html'">
+                    <span style="font-size: 1.2rem;">➕</span> Create Event
+                </li>
+                <li class="nav-item" onclick="window.location.href='profile.html'">
+                    <span style="font-size: 1.2rem;">👤</span> Profile
+                </li>
+                <li class="nav-item" onclick="window.location.href='notifications.html'">
+                    <span style="font-size: 1.2rem;">🔔</span> Notifications
+                    <span id="nav-notif-badge" class="badge" style="display:none; position:static;">0</span>
+                </li>
+                <li class="nav-item" onclick="window.location.href='activities.html'">
+                    <span style="font-size: 1.2rem;">⚡</span> Activity Logs
+                </li>
+                <li class="nav-item" onclick="window.location.href='settings.html'">
+                    <span style="font-size: 1.2rem;">⚙️</span> Settings
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="icon-btn" id="mobile-menu-toggle" style="display: none;">☰</button>
+                    <div class="search-bar">
+                        <span style="color: var(--text-muted);">🔍</span>
+                        <input type="text" placeholder="Search events..." />
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="icon-btn" id="theme-toggle">🌓</button>
+                    <button class="icon-btn" onclick="window.location.href='notifications.html'">
+                        🔔<span id="notification-badge" class="badge" style="display: none;">0</span>
+                    </button>
+                    <div class="profile-menu">
+                        <div class="avatar user-avatar-display">U</div>
+                        <span class="user-name-display" style="font-weight: 500;">User User</span>
+                        <button class="icon-btn" id="logout-btn" style="margin-left: 10px; font-size: 1rem;"
+                            title="Logout">🚪</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <div class="page-title">
+                    <span>Overview</span>
+                    <button class="btn btn-primary" id="new-event-btn" onclick="window.location.href='create_event.html'">➕ Create Event</button>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <div class="stat-icon blue">👥</div>
+                        <div class="stat-info">
+                            <h3>Total Users</h3>
+                            <p>1,248</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon green">📈</div>
+                        <div class="stat-info">
+                            <h3>Active Sessions</h3>
+                            <p>432</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon purple">⚡</div>
+                        <div class="stat-info">
+                            <h3>Events Today</h3>
+                            <p>89</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon orange">🔔</div>
+                        <div class="stat-info">
+                            <h3>System Alerts</h3>
+                            <p>2</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Grid Layout -->
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+                    <!-- Recent Activities Table -->
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px;">Recent System Activity</h3>
+                        <div class="table-container">
+                            <table id="dashboard-activity-table">
+                                <thead>
+                                    <tr>
+                                        <th>Event Type</th>
+                                        <th>Description</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="4" style="text-align:center;">Loading activities...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="margin-top: 15px; text-align: right;">
+                            <a href="activities.html"
+                                style="color: var(--primary); font-size: 0.9rem; font-weight: 600;">View All Activity
+                                →</a>
+                        </div>
+                    </div>
+
+                    <!-- Quick Notifications Panel -->
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px;">Live Notifications</h3>
+                        <div id="live-notifications" style="display: flex; flex-direction: column; gap: 15px;">
+                            <div style="text-align:center; color: var(--text-muted); padding: 20px;">
+                                No recent notifications
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Mobile Menu Fix
+            if (window.innerWidth <= 768) {
+                document.getElementById('mobile-menu-toggle').style.display = 'block';
+            }
+
+            // Fetch initial recent activities
+            try {
+                const res = await App.apiGet('/activities');
+                if (res && res.success) {
+                    const tbody = document.querySelector('#dashboard-activity-table tbody');
+                    tbody.innerHTML = '';
+
+                    if (res.activities.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No activity yet.</td></tr>';
+                    } else {
+                        res.activities.slice(0, 5).forEach(act => {
+                            const date = new Date(act.timestamp).toLocaleString();
+                            let statusClass = 'status-success';
+                            if (act.event_type.toLowerCase().includes('error')) statusClass = 'status-warning';
+
+                            tbody.innerHTML += `
+                                <tr>
+                                    <td style="font-weight: 500;">${act.event_type}</td>
+                                    <td style="color: var(--text-muted);">${act.description}</td>
+                                    <td style="font-size: 0.85rem;">${date}</td>
+                                    <td><span class="status-badge ${statusClass}">Success</span></td>
+                                </tr>
+                            `;
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching activities:', error);
+            }
+
+            // Real-time Activity Listener
+            window.addEventListener('rt_activity', (e) => {
+                const act = e.detail;
+                const tbody = document.querySelector('#dashboard-activity-table tbody');
+
+                // If the first row is the 'No activity' message, clear it
+                if (tbody.querySelector('td[colspan="4"]')) {
+                    tbody.innerHTML = '';
+                }
+
+                const date = new Date(act.timestamp).toLocaleString();
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight: 500;">${act.event_type}</td>
+                    <td style="color: var(--text-muted);">${act.description}</td>
+                    <td style="font-size: 0.85rem;">${date}</td>
+                    <td><span class="status-badge status-success">Success</span></td>
+                `;
+
+                // Add fade-in animation to new rows
+                tr.style.animation = 'slideInRight 0.3s ease forwards';
+                tbody.insertBefore(tr, tbody.firstChild);
+
+                // Keep only top 5 rows
+                if (tbody.children.length > 5) {
+                    tbody.lastChild.remove();
+                }
+            });
+
+            // Real-time Notification Listener (Dashboard widget)
+            window.addEventListener('rt_notification', (e) => {
+                const notif = e.detail;
+                const container = document.getElementById('live-notifications');
+
+                // Clear default message
+                if (container.innerHTML.includes('No recent notifications')) {
+                    container.innerHTML = '';
+                }
+
+                const div = document.createElement('div');
+                div.style.cssText = `
+                    padding: 15px; 
+                    background-color: hsla(221, 83%, 53%, 0.05); 
+                    border-left: 3px solid var(--primary); 
+                    border-radius: 8px;
+                    animation: slideInRight 0.3s ease forwards;
+                `;
+                div.innerHTML = `
+                    <p style="font-size: 0.9rem; color: var(--text-main);">${notif.message}</p>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">Just now</span>
+                `;
+
+                container.insertBefore(div, container.firstChild);
+
+                // Keep only top 4
+                if (container.children.length > 4) {
+                    container.lastChild.remove();
+                }
+            });
+        });
+    </script>
+
+    <!-- New Event Modal -->
+    <div id="event-modal" class="modal">
+        <div class="modal-content card">
+            <div class="modal-header">
+                <h2>Create New Event</h2>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+            <form id="event-form">
+                <div class="form-group">
+                    <label for="event-title">Event Title</label>
+                    <input type="text" id="event-title" required placeholder="e.g. Project Kickoff">
+                </div>
+                <div class="form-group">
+                    <label for="event-desc">Description</label>
+                    <textarea id="event-desc" rows="3" placeholder="Tell us more about the event..."></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label for="event-date">Date & Time</label>
+                        <input type="datetime-local" id="event-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="event-location">Location</label>
+                        <input type="text" id="event-location" placeholder="e.g. Conference Room A">
+                    </div>
+                </div>
+                <div style="margin-top: 20px; text-align: right;">
+                    <button type="button" class="btn" id="cancel-event"
+                        style="background: transparent; border: 1px solid var(--border); color: var(--text-main); margin-right: 10px;">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            width: 90%;
+            max-width: 500px;
+            padding: 25px;
+            animation: slideInDown 0.3s ease-out;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text-main);
+        }
+    </style>
+</body>
+
+</html>

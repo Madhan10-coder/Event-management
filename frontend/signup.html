@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | EventSync</title>
+    <link rel="stylesheet" href="css/index.css">
+    <style>
+        .auth-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .auth-image {
+            flex: 1;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 50px;
+        }
+
+        .auth-image-content h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .auth-form-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-main);
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            background: var(--bg-card);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .auth-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .auth-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .form-floating {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .form-floating input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        .form-floating label {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            transition: var(--transition);
+            pointer-events: none;
+            background: var(--bg-card);
+            padding: 0 5px;
+        }
+
+        .form-floating input:focus~label,
+        .form-floating input:not(:placeholder-shown)~label {
+            top: 0;
+            font-size: 0.8rem;
+            color: var(--primary);
+        }
+
+        .btn-block {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .auth-image {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-form-wrapper">
+            <div class="auth-card">
+                <h2 class="auth-title">Create Account</h2>
+                <p class="auth-subtitle">Join EventSync today</p>
+
+                <form id="signupForm">
+                    <div class="form-floating">
+                        <input type="text" id="name" placeholder=" " required>
+                        <label for="name">Full Name</label>
+                    </div>
+                    <div class="form-floating">
+                        <input type="email" id="email" placeholder=" " required>
+                        <label for="email">Email address</label>
+                    </div>
+                    <div class="form-floating">
+                        <input type="password" id="password" placeholder=" " required minlength="6">
+                        <label for="password">Password</label>
+                    </div>
+                    <div class="form-floating">
+                        <select id="role"
+                            style="width: 100%; padding: 15px; border: 1px solid var(--border-color); background: transparent; border-radius: var(--border-radius); font-size: 1rem; color: var(--text-main); outline: none;"
+                            required>
+                            <option value="" disabled selected>Select Role</option>
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+
+                    <p style="margin-top: 20px; text-align: center; color: var(--text-muted);">
+                        Already have an account? <a href="login.html"
+                            style="color: var(--primary); font-weight: 600;">Sign In</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+        <div class="auth-image">
+            <div class="auth-image-content">
+                <h1>Join the Future</h1>
+                <p>Register to manage users, track real-time activity, and experience zero latency data synchronization.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>

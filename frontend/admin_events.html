@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Events | EventSync</title>
+    <link rel="stylesheet" href="css/index.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">EventSync</div>
+            <ul class="nav-menu">
+                <li class="nav-item" onclick="window.location.href='dashboard.html'">📊 Dashboard</li>
+                <li class="nav-item active" onclick="window.location.href='admin_events.html'">🛠️ Manage Events</li>
+                <li class="nav-item" onclick="window.location.href='user_events.html'">📅 Browse Events</li>
+                <li class="nav-item" onclick="window.location.href='create_event.html'">➕ Create Event</li>
+                <li class="nav-item" onclick="window.location.href='profile.html'">👤 Profile</li>
+                <li class="nav-item" onclick="window.location.href='notifications.html'">🔔 Notifications</li>
+                <li class="nav-item" onclick="window.location.href='activities.html'">⚡ Activity Logs</li>
+                <li class="nav-item" onclick="window.location.href='settings.html'">⚙️ Settings</li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <div class="page-title" style="margin-bottom:0">Admin Event Management</div>
+                </div>
+                <div class="header-right">
+                    <button class="icon-btn" id="theme-toggle">🌓</button>
+                    <div class="profile-menu">
+                        <div class="avatar user-avatar-display">A</div>
+                        <span class="user-name-display">Admin</span>
+                        <button class="icon-btn" id="logout-btn">🚪</button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="page-content">
+                <div class="page-title">
+                    <span>Active Events</span>
+                    <button class="btn btn-primary" id="new-event-btn">➕ Create New Event</button>
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Event Title</th>
+                                    <th>Date</th>
+                                    <th>Location</th>
+                                    <th>Creator</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-events-table">
+                                <tr>
+                                    <td colspan="5" style="text-align:center">Loading events...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- New Event Modal -->
+    <div id="event-modal" class="modal">
+        <div class="modal-content card">
+            <div class="modal-header">
+                <h2>Create New Event</h2>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+            <form id="event-form">
+                <div class="form-group">
+                    <label for="event-title">Event Title</label>
+                    <input type="text" id="event-title" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="event-desc">Description</label>
+                    <textarea id="event-desc" rows="3" class="form-control"></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label for="event-date">Date & Time</label>
+                        <input type="datetime-local" id="event-date" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="event-location">Location</label>
+                        <input type="text" id="event-location" class="form-control">
+                    </div>
+                </div>
+                <div style="margin-top: 20px; text-align: right;">
+                    <button type="button" class="btn" id="cancel-event"
+                        style="background:transparent; border:1px solid var(--border-color)">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!App.isAdmin()) {
+                App.showToast('Access denied. Admin only.', 'error');
+                setTimeout(() => window.location.href = 'dashboard.html', 1500);
+                return;
+            }
+
+            const loadEvents = async () => {
+                const data = await App.apiGet('/events');
+                if (data && data.success) {
+                    const tbody = document.getElementById('admin-events-table');
+                    tbody.innerHTML = '';
+                    if (data.events.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center">No events found.</td></tr>';
+                        return;
+                    }
+                    data.events.forEach(ev => {
+                        const date = new Date(ev.event_date).toLocaleString();
+                        tbody.innerHTML += `
+                            <tr>
+                                <td><strong>${ev.title}</strong></td>
+                                <td>${date}</td>
+                                <td>${ev.location || 'N/A'}</td>
+                                <td>${ev.creator_name || 'Admin'}</td>
+                                <td>
+                                    <button class="btn btn-danger" onclick="App.deleteEvent(${ev.id})" style="background-color: var(--danger); color: white; padding: 5px 10px; font-size: 0.8rem;">Delete</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+            };
+
+            loadEvents();
+            window.addEventListener('refresh_events', loadEvents);
+        });
+    </script>
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            width: 90%;
+            max-width: 500px;
+            padding: 25px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+    </style>
+</body>
+
+</html>

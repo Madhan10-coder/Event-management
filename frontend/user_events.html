@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Events | EventSync</title>
+    <link rel="stylesheet" href="css/index.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">EventSync</div>
+            <ul class="nav-menu">
+                <li class="nav-item" onclick="window.location.href='dashboard.html'">📊 Dashboard</li>
+                <li class="nav-item admin-only" style="display:none" onclick="window.location.href='admin_events.html'">
+                    🛠️ Manage Events</li>
+                <li class="nav-item active" onclick="window.location.href='user_events.html'">📅 Browse Events</li>
+                <li class="nav-item" onclick="window.location.href='create_event.html'">➕ Create Event</li>
+                <li class="nav-item" onclick="window.location.href='profile.html'">👤 Profile</li>
+                <li class="nav-item" onclick="window.location.href='notifications.html'">🔔 Notifications</li>
+                <li class="nav-item" onclick="window.location.href='activities.html'">⚡ Activity Logs</li>
+                <li class="nav-item" onclick="window.location.href='settings.html'">⚙️ Settings</li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <div class="page-title" style="margin-bottom:0">Event Discovery</div>
+                </div>
+                <div class="header-right">
+                    <button class="icon-btn" id="theme-toggle">🌓</button>
+                    <div class="profile-menu">
+                        <div class="avatar user-avatar-display">U</div>
+                        <span class="user-name-display">User</span>
+                        <button class="icon-btn" id="logout-btn">扉</button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="page-content">
+                <div class="page-title">Available Events</div>
+                <div class="stats-grid" id="events-grid">
+                    <!-- Event cards will be loaded here -->
+                    <p style="grid-column: 1/-1; text-align: center;">Loading events...</p>
+                </div>
+
+                <div class="page-title" style="margin-top: 40px;">My Registrations</div>
+                <div class="card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Event Title</th>
+                                    <th>Date</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="my-registrations-table">
+                                <tr>
+                                    <td colspan="4" style="text-align:center">No registrations yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (App.isAdmin()) {
+                const adminLinks = document.querySelectorAll('.admin-only');
+                adminLinks.forEach(link => link.style.display = 'flex');
+            }
+
+            const loadEvents = async () => {
+                const data = await App.apiGet('/events');
+                if (data && data.success) {
+                    const grid = document.getElementById('events-grid');
+                    grid.innerHTML = '';
+                    if (data.events.length === 0) {
+                        grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">No events available at the moment.</p>';
+                    } else {
+                        data.events.forEach(ev => {
+                            const date = new Date(ev.event_date).toLocaleString();
+                            const card = document.createElement('div');
+                            card.className = 'card';
+                            card.style.display = 'flex';
+                            card.style.flexDirection = 'column';
+                            card.style.gap = '10px';
+                            card.innerHTML = `
+                                <div style="font-weight: 700; font-size: 1.1rem; color: var(--primary);">${ev.title}</div>
+                                <div style="font-size: 0.9rem; color: var(--text-muted); flex-grow:1">${ev.description || 'No description provided.'}</div>
+                                <div style="font-size: 0.85rem;"><strong>📍 Location:</strong> ${ev.location || 'Remote'}</div>
+                                <div style="font-size: 0.85rem;"><strong>📅 Date:</strong> ${date}</div>
+                                <button class="btn btn-primary" onclick="App.registerForEvent(${ev.id})" style="width: 100%; margin-top: 10px;">Register Now</button>
+                            `;
+                            grid.appendChild(card);
+                        });
+                    }
+                }
+            };
+
+            const loadMyRegistrations = async () => {
+                const data = await App.apiGet('/events/my-registrations');
+                if (data && data.success) {
+                    const tbody = document.getElementById('my-registrations-table');
+                    tbody.innerHTML = '';
+                    if (data.registrations.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center">No registrations found.</td></tr>';
+                        return;
+                    }
+                    data.registrations.forEach(ev => {
+                        const date = new Date(ev.event_date).toLocaleString();
+                        tbody.innerHTML += `
+                            <tr>
+                                <td><strong>${ev.title}</strong></td>
+                                <td>${date}</td>
+                                <td>${ev.location || 'N/A'}</td>
+                                <td><span class="status-badge status-success">Registered</span></td>
+                            </tr>
+                        `;
+                    });
+                }
+            };
+
+            loadEvents();
+            loadMyRegistrations();
+            window.addEventListener('refresh_events', () => {
+                loadEvents();
+                loadMyRegistrations();
+            });
+        });
+    </script>
+</body>
+
+</html>

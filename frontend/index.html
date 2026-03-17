@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSync | Real-Time Dashboard Platform</title>
+    <link rel="stylesheet" href="css/index.css">
+    <style>
+        .landing-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 50px;
+            align-items: center;
+        }
+        .landing-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .landing-nav {
+            display: flex;
+            gap: 20px;
+        }
+        .hero-section {
+            height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            background: linear-gradient(135deg, hsla(221, 83%, 53%, 0.1), hsla(280, 65%, 60%, 0.1));
+        }
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: -webkit-linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin-bottom: 40px;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header class="landing-header">
+        <div class="landing-logo">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            EventSync
+        </div>
+        <nav class="landing-nav">
+            <a href="login.html" class="btn" style="color: var(--text-main);">Log In</a>
+            <a href="signup.html" class="btn btn-primary">Sign Up Free</a>
+        </nav>
+    </header>
+
+    <main class="hero-section">
+        <h1 class="hero-title">Real-Time Event Operations</h1>
+        <p class="hero-subtitle">The modern SaaS dashboard platform for managing, monitoring, and synchronizing global events with zero latency.</p>
+        <div class="hero-buttons">
+            <a href="signup.html" class="btn btn-primary" style="font-size: 1.1rem; padding: 15px 30px;">Get Started</a>
+            <a href="login.html" class="btn" style="background: var(--bg-card); font-size: 1.1rem; padding: 15px 30px;">View Dashboard</a>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

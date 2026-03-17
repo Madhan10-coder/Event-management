@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Environment variables (SENSITIVE — never upload this)
+backend/.env
+.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS generated
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
